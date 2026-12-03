@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>OmniBot-HSN · 工作台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260326a" />
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar">
+      <a class="brand-link" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="bm-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2dd4bf" />
+              <stop offset="100%" stop-color="#38bdf8" />
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="10" fill="none" stroke="url(#bm-grad)" stroke-width="1.6" stroke-dasharray="3 2.2" opacity="0.9" />
+          <circle cx="16" cy="16" r="5.5" fill="none" stroke="url(#bm-grad)" stroke-width="1.5" />
+          <circle cx="16" cy="16" r="2.2" fill="url(#bm-grad)" />
+        </svg>
+        <div>
+          <div class="brand-title">礼行智导</div>
+          <div class="brand-sub">OmniBot-HSN</div>
+        </div>
+      </a>
+
+      <nav class="side-nav">
+        <div class="nav-label">演示剧本</div>
+        <button type="button" class="nav-item is-active" data-scenario="lobby_crowd">拥挤大厅绕行</button>
+        <button type="button" class="nav-item" data-scenario="corridor_pass">走廊会车礼仪</button>
+        <button type="button" class="nav-item" data-scenario="doorway_yield">门口让行</button>
+        <button type="button" class="nav-item" data-scenario="escort_side">并肩伴行领航</button>
+        <button type="button" class="nav-item" data-scenario="polite_approach">礼貌接近迎宾</button>
+        <button type="button" class="nav-item nav-danger" data-scenario="safety_hold">近距安全驻停</button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="side-meta">
+          <span id="ws-dot" class="status-dot"></span>
+          <span id="engine-tag">Social-Nav</span>
+        </div>
+        <button type="button" id="btn-reset" class="nav-item nav-muted">重置会话</button>
+        <a class="nav-item nav-muted" href="/">返回产品页</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>社交导航工作台</h1>
+          <span id="fsm-pill" class="fsm-pill">IDLE</span>
+        </div>
+        <div class="topbar-right">
+          <label class="switch-label">
+            <input type="checkbox" id="tts-audio-toggle" checked />
+            <span>TTS</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" id="heatmap-toggle" checked />
+            <span>热力图</span>
+          </label>
+          <label class="slider-inline" for="obstacle-slider">
+            <span>障碍</span>
+            <output id="obstacle-val" class="mono">2.50 m</output>
+            <input id="obstacle-slider" type="range" min="0.25" max="3.00" step="0.05" value="2.50" />
+          </label>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <section class="panel panel-map">
+          <div class="panel-header">
+            <h2>场景画布</h2>
+            <span id="scenario-tag" class="code-tag">lobby_crowd</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="nav-canvas" width="920" height="520"></canvas>
+          </div>
+          <p id="scenario-hint" class="hint-line">选择左侧剧本，观察社交路径与礼仪事件。</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>近体学与决策</h2>
+            <span id="event-badge" class="code-tag">--</span>
+          </div>
+
+          <div class="subcard">
+            <div class="zone-grid" id="zone-grid">
+              <div class="zone-chip" data-zone="intimate"><span>亲密</span><b id="z-intimate">0</b></div>
+              <div class="zone-chip" data-zone="personal"><span>个人</span><b id="z-personal">0</b></div>
+              <div class="zone-chip" data-zone="social"><span>社交</span><b id="z-social">0</b></div>
+              <div class="zone-chip" data-zone="public"><span>公共</span><b id="z-public">0</b></div>
+            </div>
+          </div>
+
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-k">焦点人物</span><span id="kv-focus" class="kv-v">--</span></div>
+            <div class="kv-row"><span class="kv-k">伴行模式</span><span id="kv-escort" class="kv-v">none</span></div>
+            <div class="kv-row"><span class="kv-k">目标点</span><span id="kv-goal" class="kv-v mono">--</span></div>
+            <div class="kv-row"><span class="kv-k">几何代价</span><span id="kv-geo" class="kv-v mono">--</span></div>
+            <div class="kv-row"><span class="kv-k">社交代价</span><span id="kv-soc" class="kv-v mono">--</span></div>
+            <div class="kv-row"><span class="kv-k">安全状态</span><span id="kv-safety" class="kv-v">正常</span></div>
+            <div class="kv-row"><span class="kv-k">本体位姿</span><span id="kv-pose" class="kv-v mono">--</span></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>表达与时间线</h2>
+            <span id="arm-badge" class="code-tag">smile</span>
+          </div>
+
+          <div class="robot-screen">
+            <div id="face-stage" class="face-stage" data-expr="smile">
+              <div class="eye-pair" id="eye-pair">
+                <span class="robot-eye"></span>
+                <span class="robot-eye"></span>
+              </div>
+              <span id="gaze-caption" class="gaze-caption mono">READY</span>
+            </div>
+            <div id="tts-bubble" class="tts-bubble">就绪。选择剧本开始演示。</div>
+          </div>
+
+          <div class="legend-box">
+            <div class="legend-item"><i class="lg geo"></i>几何最短路</div>
+            <div class="legend-item"><i class="lg soc"></i>社交路径</div>
+            <div class="legend-item"><i class="lg hum"></i>行人 / 预测</div>
+            <div class="legend-item"><i class="lg bot"></i>机器人</div>
+          </div>
+
+          <div class="timeline-box">
+            <div id="timeline-list" class="timeline-chips"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="telemetry-bar">
+        <div class="metric-box"><span class="metric-name">感知</span><span id="m-perc" class="metric-num">--</span></div>
+        <div class="metric-box"><span class="metric-name">规划</span><span id="m-plan" class="metric-num">--</span></div>
+        <div class="metric-box"><span class="metric-name">礼仪</span><span id="m-eti" class="metric-num">--</span></div>
+        <div class="metric-box"><span class="metric-name">总延迟</span><span id="m-e2e" class="metric-num highlight">--</span></div>
+        <div class="metric-box"><span class="metric-name">行人数</span><span id="m-hum" class="metric-num">--</span></div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20260326a"></script>
+</body>
+</html>

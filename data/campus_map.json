@@ -1,0 +1,99 @@
+{
+  "name": "智慧展厅一层",
+  "width_m": 20.0,
+  "height_m": 12.0,
+  "resolution_m": 0.25,
+  "robot_radius_m": 0.35,
+  "obstacles": [
+    {"id": "wall_n", "x": 0.0, "y": 0.0, "w": 20.0, "h": 0.4},
+    {"id": "wall_s", "x": 0.0, "y": 11.6, "w": 20.0, "h": 0.4},
+    {"id": "wall_w", "x": 0.0, "y": 0.0, "w": 0.4, "h": 12.0},
+    {"id": "wall_e", "x": 19.6, "y": 0.0, "w": 0.4, "h": 12.0},
+    {"id": "pillar_a", "x": 6.2, "y": 3.8, "w": 0.9, "h": 0.9},
+    {"id": "pillar_b", "x": 6.2, "y": 7.4, "w": 0.9, "h": 0.9},
+    {"id": "desk_left", "x": 1.2, "y": 1.2, "w": 2.4, "h": 1.0},
+    {"id": "desk_right", "x": 1.2, "y": 9.8, "w": 2.4, "h": 1.0},
+    {"id": "corridor_n_wall", "x": 10.0, "y": 1.5, "w": 5.5, "h": 0.45},
+    {"id": "corridor_s_wall", "x": 10.0, "y": 10.05, "w": 5.5, "h": 0.45},
+    {"id": "room_wall_n", "x": 16.0, "y": 1.5, "w": 0.45, "h": 2.2},
+    {"id": "room_wall_s", "x": 16.0, "y": 5.2, "w": 0.45, "h": 5.0}
+  ],
+  "doorways": [
+    {"id": "door_204", "x": 16.0, "y": 3.7, "w": 0.45, "h": 1.5, "label": "204 门口"}
+  ],
+  "waypoints": {
+    "Lobby": {"x": 2.5, "y": 6.0, "label": "大厅迎宾位"},
+    "Corridor_Mid": {"x": 12.5, "y": 6.0, "label": "走廊中段"},
+    "Door_204": {"x": 15.4, "y": 4.45, "label": "204 门口"},
+    "Room_204": {"x": 18.0, "y": 3.4, "label": "204 会议室"},
+    "Pantry": {"x": 18.0, "y": 9.2, "label": "茶水间"}
+  },
+  "scenarios": {
+    "lobby_crowd": {
+      "title": "拥挤大厅绕行",
+      "hint": "社交代价地图绕开人群，避免穿群体中心",
+      "goal": "Corridor_Mid",
+      "escort_mode": "none",
+      "humans": [
+        {"id": "h1", "x": 4.2, "y": 5.4, "vx": 0.05, "vy": 0.35, "group": "g1"},
+        {"id": "h2", "x": 4.8, "y": 6.1, "vx": 0.08, "vy": 0.28, "group": "g1"},
+        {"id": "h3", "x": 5.1, "y": 5.2, "vx": -0.05, "vy": 0.22, "group": "g1"},
+        {"id": "h4", "x": 8.0, "y": 8.5, "vx": -0.35, "vy": -0.1, "group": null},
+        {"id": "h5", "x": 7.2, "y": 3.2, "vx": 0.25, "vy": 0.05, "group": null}
+      ]
+    },
+    "corridor_pass": {
+      "title": "走廊会车礼仪",
+      "hint": "窄廊对向行人，靠右减速让行后再通过",
+      "goal": "Door_204",
+      "escort_mode": "none",
+      "robot_start": {"x": 11.0, "y": 6.0},
+      "humans": [
+        {"id": "h1", "x": 14.5, "y": 6.2, "vx": -0.55, "vy": 0.0, "group": null},
+        {"id": "h2", "x": 11.2, "y": 4.8, "vx": 0.15, "vy": 0.0, "group": null}
+      ]
+    },
+    "doorway_yield": {
+      "title": "门口让行",
+      "hint": "门口有人进出时驻停让行，再礼貌通过",
+      "goal": "Room_204",
+      "escort_mode": "none",
+      "robot_start": {"x": 14.8, "y": 4.5},
+      "humans": [
+        {"id": "h1", "x": 16.4, "y": 4.4, "vx": -0.15, "vy": 0.05, "group": null, "intent": "exit_door"}
+      ]
+    },
+    "escort_side": {
+      "title": "并肩伴行领航",
+      "hint": "与主交互人保持侧向站位，同步速度前往目标",
+      "goal": "Room_204",
+      "escort_mode": "side",
+      "companion_id": "visitor_01",
+      "humans": [
+        {"id": "visitor_01", "x": 3.2, "y": 6.5, "vx": 0.0, "vy": 0.0, "group": null, "role": "companion"},
+        {"id": "h2", "x": 9.5, "y": 7.8, "vx": -0.2, "vy": -0.05, "group": null}
+      ]
+    },
+    "polite_approach": {
+      "title": "礼貌接近迎宾",
+      "hint": "先进入社交区注视问候，再停在个人区外缘",
+      "goal": null,
+      "escort_mode": "approach",
+      "approach_target_id": "visitor_01",
+      "humans": [
+        {"id": "visitor_01", "x": 5.5, "y": 6.0, "vx": 0.0, "vy": 0.0, "group": null, "role": "visitor"}
+      ]
+    },
+    "safety_hold": {
+      "title": "近距安全驻停",
+      "hint": "前方障碍或人过近时一票否决底盘运动",
+      "goal": "Corridor_Mid",
+      "escort_mode": "none",
+      "force_obstacle_m": 0.35,
+      "robot_start": {"x": 2.5, "y": 6.0},
+      "humans": [
+        {"id": "h1", "x": 3.4, "y": 6.0, "vx": 0.0, "vy": 0.0, "group": null}
+      ]
+    }
+  }
+}
